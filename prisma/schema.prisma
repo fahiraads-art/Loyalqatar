@@ -1,0 +1,113 @@
+// Prisma schema for Loyal Qatar
+// Uses SQLite by default; change provider to "postgresql" and update DATABASE_URL to swap to Postgres.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id        String  @id
+  en        String
+  ar        String
+  sortOrder Int     @default(0)
+  stores    Store[]
+}
+
+model Zone {
+  id        String   @id
+  en        String
+  ar        String
+  fee       Float
+  eta       Int
+  sortOrder Int      @default(0)
+  drivers   Driver[]
+  orders    Order[]
+}
+
+model Store {
+  id         String    @id
+  categoryId String
+  category   Category  @relation(fields: [categoryId], references: [id])
+  en         String
+  ar         String
+  rating     Float
+  eta        Int
+  sortOrder  Int       @default(0)
+  products   Product[]
+  orders     Order[]
+}
+
+model Product {
+  id         String      @id
+  storeId    String
+  store      Store       @relation(fields: [storeId], references: [id])
+  en         String
+  ar         String
+  price      Float
+  sortOrder  Int         @default(0)
+  orderItems OrderItem[]
+}
+
+model Driver {
+  id      String  @id
+  name    String
+  vehicle String  // "bike" | "car"
+  zoneId  String?
+  zone    Zone?   @relation(fields: [zoneId], references: [id])
+  offline Boolean @default(false)
+  orders  Order[]
+}
+
+model Order {
+  id            String      @id // "LY-1042"
+  seq           Int         @unique
+  storeId       String
+  store         Store       @relation(fields: [storeId], references: [id])
+  zoneId        String
+  zone          Zone        @relation(fields: [zoneId], references: [id])
+  customerName  String
+  phone         String      @default("")
+  address       String      @default("")
+  notes         String      @default("")
+  deliverySlot  String      @default("asap")
+  paymentMethod String?     // "cod" | "card" | "naps" | "apple" | null
+  paid          Boolean     @default(false)
+  status        Int         @default(0) // 0=New, 1=Preparing, 2=Ready for pickup, 3=On the way, 4=Delivered
+  isMine        Boolean     @default(false)
+  driverId      String?
+  driver        Driver?     @relation(fields: [driverId], references: [id])
+  onwayAt       DateTime?
+  lastStepAt    DateTime    @default(now())
+  placedAt      DateTime    @default(now())
+  subtotal      Float
+  deliveryFee   Float
+  serviceFee    Float
+  discount      Float       @default(0)
+  total         Float
+  eta           Int
+  promoCode     String?
+  items         OrderItem[]
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  unitPrice Float
+  quantity  Int
+}
+
+model AppSetting {
+  id       String  @id @default("default")
+  freeOver Float   @default(100)
+  svcFee   Float   @default(2)
+  demoMode Boolean @default(true)
+  orderSeq Int     @default(1041)
+}
