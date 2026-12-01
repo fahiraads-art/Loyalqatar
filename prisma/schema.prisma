@@ -1,12 +1,11 @@
-// Prisma schema for Loyal Qatar
-// Uses SQLite by default; change provider to "postgresql" and update DATABASE_URL to swap to Postgres.
+// Prisma schema for Loyal Qatar (PostgreSQL for Vercel / production deployment)
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 

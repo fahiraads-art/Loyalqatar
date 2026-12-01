@@ -1,6 +1,6 @@
 # Loyal Qatar
 
-Bilingual (English / Arabic with full RTL) local-delivery marketplace for Doha, run by Loyal General Trading (`loyal.com.qa`). Built with Next.js (App Router), TypeScript, Tailwind CSS, Zustand, Zod, and Prisma (SQLite).
+Bilingual (English / Arabic with full RTL) local-delivery marketplace for Doha, run by Loyal General Trading (`loyal.com.qa`). Built with Next.js (App Router), TypeScript, Tailwind CSS, Zustand, Zod, and Prisma (PostgreSQL).
 
 ---
 
@@ -20,10 +20,10 @@ Bilingual (English / Arabic with full RTL) local-delivery marketplace for Doha, 
    cp .env.example .env
    ```
 
-   Edit `.env` as needed:
+   Edit `.env` with your PostgreSQL connection string (e.g., Neon, Supabase, or local Postgres):
 
    ```env
-   DATABASE_URL="file:./dev.db"
+   DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/loyal_qatar?sslmode=require"
    ADMIN_PASSWORD="loyal-admin-2026"
    PAYMENTS_ENABLED=false
    COD_ENABLED=false
@@ -52,6 +52,21 @@ Bilingual (English / Arabic with full RTL) local-delivery marketplace for Doha, 
 
 ---
 
+## Deploying to Vercel
+
+`package.json` includes `"postinstall": "prisma generate"` and `"vercel-build": "prisma generate && prisma db push --skip-generate && next build"`:
+
+1. Create a PostgreSQL database (Neon, Supabase, or Vercel Marketplace Postgres) and copy its `DATABASE_URL`.
+2. Import the repository on Vercel (`https://vercel.com`).
+3. Set Environment Variables in Vercel:
+   - `DATABASE_URL`
+   - `ADMIN_PASSWORD`
+   - `PAYMENTS_ENABLED` (`false`)
+   - `COD_ENABLED` (`false` or `true` for testing Cash on delivery)
+4. Click **Deploy** — Vercel runs `vercel-build`, pushes the schema, and `/api/catalog` seeds the database on first request.
+
+---
+
 ## Feature Flags & Payment ("Coming Soon")
 
 Payments are intentionally held behind feature flags so the checkout UI matches the production design while online gateways are not live yet:
@@ -75,10 +90,12 @@ Payment logic is isolated behind `PaymentProvider` (`src/lib/payments/types.ts`)
 
 ---
 
-## Swapping SQLite to PostgreSQL
+## Using SQLite Locally (Optional)
 
-1. Update `provider = "postgresql"` in `prisma/schema.prisma`.
-2. Point `DATABASE_URL` in `.env` to your Postgres connection string.
+If you want to run locally without a PostgreSQL server:
+
+1. Change `provider = "postgresql"` back to `provider = "sqlite"` in `prisma/schema.prisma` (keep PostgreSQL committed for Vercel).
+2. Set `DATABASE_URL="file:./dev.db"` in `.env`.
 3. Run `npx prisma db push && npx tsx prisma/seed.ts`.
 
 ---

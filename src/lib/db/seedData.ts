@@ -220,8 +220,10 @@ export async function seedDatabase(client = prisma) {
       const pr = calcOrderPricing(pricedItems, zone.fee, freeOver, svcFee);
       const placedAt = new Date(now - 1000 * 60 * (o.status * 6 + 2));
 
-      await client.order.create({
-        data: {
+      await client.order.upsert({
+        where: { id: o.id },
+        update: {},
+        create: {
           id: o.id,
           seq: o.seq,
           storeId: o.storeId,
